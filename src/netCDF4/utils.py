@@ -538,16 +538,14 @@ Boolean array must have the same shape as the data along this dimension."""
 def _out_array_shape(count):
     """Return the output array shape given the count array created by getStartCountStride"""
 
-    s = list(count.shape[:-1])
-    out = []
+    shape = count.shape[:-1]
+    if not count.size:
+        return list(shape)
 
-    for i, n in enumerate(s):
-        if n == 1 and count.size > 0:
-            c = count[..., i].ravel()[0] # All elements should be identical.
-            out.append(c)
-        else:
-            out.append(n)
-    return out
+    # For single-chunk axes, every chunk has the same count. Read just
+    # the first count vector instead of flattening a strided column per axis.
+    first = count[(0,) * len(shape)]
+    return [first[i] if n == 1 else n for i, n in enumerate(shape)]
 
 def _is_container(a):
     # is object container-like?  (can test for
