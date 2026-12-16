@@ -85,6 +85,13 @@ class TestgetStartCountStride(unittest.TestCase):
         start, count, stride, put_ind = _StartCountStride(elem2, (50, 5, 10))
         assert_equal(_out_array_shape(count), (3,3,3))
 
+    def test_shape_with_interleaved_chunk_axes(self):
+        elem = (slice(1, 7, 2), [4, 1, 3], 0, [0, 3, 2, 5], slice(None))
+        _, count, _, _ = _StartCountStride(elem, (7, 6, 2, 6, 8))
+        assert_equal(count.shape, (1, 3, 1, 4, 1, 5))
+        assert_equal(_out_array_shape(count), (3, 3, 1, 4, 8))
+        assert_equal(_out_array_shape(count[:, :0]), (1, 0, 1, 4, 1))
+
     def test_put_indices(self):
         elem = (1, slice(None), slice(None))
         start, count, stride, put_ind = _StartCountStride(elem, (3,4,5))
